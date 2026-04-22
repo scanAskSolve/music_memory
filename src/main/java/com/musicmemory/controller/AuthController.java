@@ -28,6 +28,7 @@ public class AuthController {
      */
     @PostMapping("/sync")
     public Result<UserVO> sync() {
+        SecurityUtils.requireFirebaseUser();
         String uid = SecurityUtils.getCurrentUid();
         log.info("用戶同步請求, uid={}", uid);
         return Result.success(userService.syncUser(uid));
@@ -38,6 +39,7 @@ public class AuthController {
      */
     @GetMapping("/me")
     public Result<UserVO> me() {
+        SecurityUtils.requireFirebaseUser();
         String uid = SecurityUtils.getCurrentUid();
         return Result.success(userService.getCurrentUser(uid));
     }
@@ -47,6 +49,7 @@ public class AuthController {
      */
     @DeleteMapping("/account")
     public Result<Void> deleteAccount() {
+        SecurityUtils.requireFirebaseUser();
         String uid = SecurityUtils.getCurrentUid();
         log.info("帳號註銷請求, uid={}", uid);
         userService.deleteAccount(uid);

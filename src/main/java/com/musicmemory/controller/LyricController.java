@@ -1,9 +1,9 @@
 package com.musicmemory.controller;
 
 import com.musicmemory.common.Result;
+import com.musicmemory.common.ResultCode;
+import com.musicmemory.common.exception.BizException;
 import com.musicmemory.model.vo.LyricVO;
-import com.musicmemory.service.LyricService;
-import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,17 +17,14 @@ import org.springframework.web.multipart.MultipartFile;
  */
 @RestController
 @RequestMapping("/api/v1/lyric")
-@RequiredArgsConstructor
 public class LyricController {
-
-    private final LyricService lyricService;
 
     /**
      * 取得 LRC 歌詞
      */
     @GetMapping("/{musicId}")
     public Result<LyricVO> get(@PathVariable Long musicId) {
-        return Result.success(lyricService.getByMusicId(musicId));
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
@@ -36,7 +33,7 @@ public class LyricController {
     @PostMapping("/{musicId}/upload")
     public Result<LyricVO> upload(@PathVariable Long musicId,
                                   @RequestParam("file") MultipartFile file) {
-        return Result.success(lyricService.upload(musicId, file));
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
@@ -44,6 +41,6 @@ public class LyricController {
      */
     @GetMapping("/{musicId}/search")
     public Result<LyricVO> search(@PathVariable Long musicId) {
-        return Result.success(lyricService.search(musicId));
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 }

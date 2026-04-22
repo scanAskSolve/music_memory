@@ -2,6 +2,8 @@ package com.musicmemory.controller;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.musicmemory.common.Result;
+import com.musicmemory.common.ResultCode;
+import com.musicmemory.common.exception.BizException;
 import com.musicmemory.model.dto.CoverDTO;
 import com.musicmemory.model.dto.CoverSyncDTO;
 import com.musicmemory.model.dto.MusicParseDTO;
@@ -55,53 +57,50 @@ public class MusicController {
     }
 
     /**
-     * 取得用戶音樂清單（分頁、排序、篩選）
+     * 取得用戶音樂清單（分頁、排序、篩選）— F3 暫緩
      */
     @GetMapping("/list")
     public Result<IPage<MusicVO>> list(@Valid MusicQueryDTO query) {
-        return Result.success(musicService.listByUser(SecurityUtils.getCurrentUid(), query));
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
-     * 取得單曲詳情
+     * 取得單曲詳情 — F3 暫緩
      */
     @GetMapping("/{id}")
     public Result<MusicVO> getById(@PathVariable Long id) {
-        return Result.success(musicService.getById(SecurityUtils.getCurrentUid(), id));
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
-     * 更新音樂資訊
+     * 更新音樂資訊 — F3 暫緩
      */
     @PutMapping("/{id}")
     public Result<MusicVO> update(@PathVariable Long id, @RequestBody MusicUpdateDTO dto) {
-        return Result.success(musicService.update(SecurityUtils.getCurrentUid(), id, dto));
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
-     * 刪除音樂
+     * 刪除音樂 — F3 暫緩
      */
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
-        musicService.delete(SecurityUtils.getCurrentUid(), id);
-        return Result.success();
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
-     * 標記/取消 Cover 曲
+     * 標記/取消 Cover 曲 — F3 暫緩
      */
     @PutMapping("/{id}/cover")
     public Result<Void> updateCover(@PathVariable Long id, @RequestBody CoverDTO dto) {
-        musicService.updateCover(SecurityUtils.getCurrentUid(), id, dto);
-        return Result.success();
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 
     /**
-     * 開關 Cover 曲原曲同步
+     * 開關 Cover 曲原曲同步 — F3 暫緩
      */
     @PutMapping("/{id}/cover/sync")
     public Result<Void> updateCoverSync(@PathVariable Long id, @RequestBody CoverSyncDTO dto) {
-        musicService.updateCoverSync(SecurityUtils.getCurrentUid(), id, dto);
-        return Result.success();
+        throw new BizException(ResultCode.NOT_IMPLEMENTED);
     }
 }

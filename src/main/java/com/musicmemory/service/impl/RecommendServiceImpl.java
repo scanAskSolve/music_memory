@@ -50,9 +50,8 @@ public class RecommendServiceImpl implements RecommendService {
                 .stream()
                 .collect(Collectors.toSet());
 
-        LambdaQueryWrapper<Music> wrapper = new LambdaQueryWrapper<Music>()
-                .ne(Music::getUserId, userId);
-
+        // 現行 Web／匿名流程：單一使用者時仍需能從全庫（含本人已存曲目）抽樣推薦
+        LambdaQueryWrapper<Music> wrapper = new LambdaQueryWrapper<>();
         if (!swipedIds.isEmpty()) {
             wrapper.notIn(Music::getId, swipedIds);
         }

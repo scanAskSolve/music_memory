@@ -2,7 +2,7 @@ package com.musicmemory.service;
 
 import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.auth.FirebaseAuthException;
-import com.google.firebase.auth.FirebaseToken;
+import com.google.firebase.auth.UserInfo;
 import com.google.firebase.auth.UserRecord;
 import com.musicmemory.common.ResultCode;
 import com.musicmemory.common.exception.BizException;
@@ -42,7 +42,7 @@ public class FirebaseAuthService {
     public List<LinkedAccountVO> getLinkedAccounts(String uid) {
         UserRecord userRecord = getUserByUid(uid);
         List<LinkedAccountVO> accounts = new ArrayList<>();
-        for (UserRecord.UserInfo provider : userRecord.getProviderData()) {
+        for (UserInfo provider : userRecord.getProviderData()) {
             LinkedAccountVO vo = new LinkedAccountVO();
             vo.setProvider(provider.getProviderId());
             vo.setEmail(provider.getEmail());

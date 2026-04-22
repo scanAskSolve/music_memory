@@ -5,11 +5,19 @@
 | 作者 | Music Memory Team |
 | 日期 | 2026-04-16 |
 | 狀態 | 草稿 |
-| 版本 | v1.0 |
+| 版本 | v1.2 |
 
 ## 背景
 
 音樂記憶 (Music Memory) 是一款結合 YouTube 音樂解析、AI 智慧推薦與社交探索的跨平台音樂應用程式。本文件定義後端服務的功能需求與技術規格。
+
+## 實作階段與優先順序（現行配置）
+
+| 階段 | 範圍 | 說明 |
+|------|------|------|
+| **現行目標** | **Web 端** | 優先讓網頁版流程可穩定運作；**原生 App（如 Flutter）不列為現行必達目標**，待 Web 成熟後再銜接。 |
+| **核心流程（P0）** | **音樂解析 → 音樂推薦** | 後端與產品驗證以「YouTube 解析」與「AI 推薦」為主軸串接；其餘功能排在之後。 |
+| **暫緩** | **會員登入、音樂清單（F0／F3）** | **會員登入**：現行不實作，規格見 **F0**。 **F3 音樂清單管理**：列表／排序／搜尋／批量操作等暫緩，規格保留。無登入期間推薦等能力以 **匿名工作階段／裝置識別** 過渡；現行以 **解析（F1）與推薦（F2）** 為主。 |
 
 ## 專案資訊
 
@@ -20,39 +28,14 @@
 | 框架 | Spring Boot 3.x |
 | 資料庫 | MySQL 8.x |
 | 快取 | Redis |
-| 認證 | Firebase Authentication (OAuth) |
+| 認證 | **後續**：Firebase Authentication (OAuth)（現行不啟用） |
+| 現行客戶端 | **Web**（App 後續） |
 
 ---
 
 ## 功能需求
 
-### F0：用戶認證（Firebase Authentication + OAuth）
-
-所有用戶認證統一透過 Firebase Authentication 處理，後端不自行管理密碼，僅透過 Firebase Admin SDK 驗證 ID Token。
-
-**支援的 OAuth 提供者：**
-
-| 提供者 | 優先級 | 說明 |
-|--------|--------|------|
-| Google | P0 | 必須支援 |
-| Apple | P0 | iOS 上架必要條件 |
-| Facebook | P1 | 社交平台覆蓋 |
-| Email/Password | P1 | 備用方案 |
-| 匿名登入 | P2 | 試用後可綁定帳號 |
-
-**認證流程：**
-
-```
-Flutter App → Firebase Auth (OAuth) → 取得 ID Token
-                                          ↓
-Spring Boot API ← Authorization: Bearer <ID Token>
-       ↓
-Firebase Admin SDK 驗證 Token → 取得 uid + 用戶資訊
-       ↓
-MySQL UPSERT t_user (firebase_uid) → 回傳業務數據
-```
-
-### F1：YouTube 音樂解析
+### F1：YouTube 音樂解析（P0 · 核心流程）
 
 - 接收前端傳來的 YouTube 網址
 - 解析並擷取：音樂名稱、演出者、封面圖片、影片時長、發布日期、頻道名稱
@@ -61,15 +44,18 @@ MySQL UPSERT t_user (firebase_uid) → 回傳業務數據
 - Cover 曲可選擇是否同步更新原曲資訊
 - 解析時間 < 3 秒
 
-### F2：AI 智慧推薦
+### F2：AI 智慧推薦（P0 · 核心流程）
 
-- 根據用戶行為數據（喜歡/不喜歡/聽歌次數/聽歌時長）訓練推薦模型
+- 與 **F1** 串接為現行主線：**解析取得之中繼資料與曲庫特徵** 作為推薦輸入之一。
+- 根據用戶行為數據（喜歡/不喜歡/聽歌次數/聽歌時長）訓練推薦模型；**在尚未導入會員登入前**，行為與偏好可綁定 **匿名工作階段／裝置或瀏覽器端識別**，待 **F0** 上線後再遷移或合併至正式帳號。
 - 推薦因素：音樂風格、演出者、情緒標籤、聽歌時段、用戶偏好歷史
-- 推薦列表預載充不少於 20 首
+- 推薦列表預載至少 20 首
 - 不重複推薦已跳過的歌曲
 - 記錄滑動行為（like / dislike / love）
 
-### F3：音樂清單管理
+### F3：音樂清單管理 — **暫緩**
+
+> **現行不實作**；以下需求保留供 F0 與 Web 主流程穩定後再開發。
 
 - 列出用戶所有已收藏音樂
 - 支援多維度排序：發行時間、上傳時間、聽歌次數、AI 分類、是否原曲
@@ -90,6 +76,34 @@ MySQL UPSERT t_user (firebase_uid) → 回傳業務數據
 - 自動搜尋線上歌詞來源
 - 支援手動上傳 LRC 檔案
 
+### F0：用戶認證（Firebase Authentication + OAuth）— **後續開發**
+
+> **現行不實作會員登入**；以下規格保留供下一階段開發，與 **Web 優先、解析／推薦為主軸** 的現行目標分離。
+
+所有用戶認證統一透過 Firebase Authentication 處理，後端不自行管理密碼，僅透過 Firebase Admin SDK 驗證 ID Token。
+
+**支援的 OAuth 提供者：**
+
+| 提供者 | 優先級 | 說明 |
+|--------|--------|------|
+| Google | P0 | 必須支援 |
+| Apple | P0 | iOS 上架必要條件 |
+| Facebook | P1 | 社交平台覆蓋 |
+| Email/Password | P1 | 備用方案 |
+| 匿名登入 | P2 | 試用後可綁定帳號 |
+
+**認證流程（目標架構）：**
+
+```
+Web / App → Firebase Auth (OAuth) → 取得 ID Token
+                                          ↓
+Spring Boot API ← Authorization: Bearer <ID Token>
+       ↓
+Firebase Admin SDK 驗證 Token → 取得 uid + 用戶資訊
+       ↓
+MySQL UPSERT t_user (firebase_uid) → 回傳業務數據
+```
+
 ---
 
 ## 非功能性需求
@@ -98,7 +112,7 @@ MySQL UPSERT t_user (firebase_uid) → 回傳業務數據
 |------|------|------|
 | 效能 | API 回應時間 | P95 < 500ms |
 | 可用性 | 服務可用率 | ≥ 99.5% |
-| 安全性 | 認證機制 | Firebase Authentication + OAuth 2.0 |
+| 安全性 | 認證機制 | **後續**：Firebase Authentication + OAuth 2.0；現行公開 API 需另有速率限制與濫用防護 |
 | 安全性 | 傳輸加密 | TLS 1.3 |
 | 安全性 | 數據加密 | AES-256（敏感數據）|
 

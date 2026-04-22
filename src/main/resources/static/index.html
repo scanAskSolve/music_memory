@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>音樂記憶 — Web</title>
+  <style>
+    :root {
+      font-family: system-ui, "Segoe UI", "Noto Sans TC", sans-serif;
+      color: #1a1a1a;
+      background: #f4f5f7;
+    }
+    body { margin: 0; padding: 1.5rem; max-width: 720px; margin-inline: auto; }
+    h1 { font-size: 1.35rem; margin-top: 0; }
+    section {
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    label { display: block; font-size: .85rem; color: #555; margin-bottom: .35rem; }
+    input[type="url"] {
+      width: 100%; box-sizing: border-box; padding: .6rem .75rem;
+      border: 1px solid #ccc; border-radius: 8px; font-size: 1rem;
+    }
+    button {
+      cursor: pointer; border: none; border-radius: 8px;
+      padding: .55rem 1rem; font-size: .95rem; margin: .35rem .35rem .35rem 0;
+      background: #2563eb; color: #fff;
+    }
+    button.secondary { background: #64748b; }
+    button.danger { background: #dc2626; }
+    pre {
+      background: #0f172a; color: #e2e8f0; padding: .75rem; border-radius: 8px;
+      overflow: auto; font-size: .8rem; max-height: 220px;
+    }
+    .cards { display: flex; flex-direction: column; gap: .75rem; }
+    .card {
+      display: flex; gap: .75rem; align-items: center;
+      border: 1px solid #e5e7eb; border-radius: 10px; padding: .5rem;
+    }
+    .card img { width: 96px; height: 54px; object-fit: cover; border-radius: 6px; }
+    .muted { color: #64748b; font-size: .85rem; }
+    .session { word-break: break-all; font-size: .75rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <h1>音樂記憶（Web · 解析 → 推薦）</h1>
+  <p class="muted">無需登入：瀏覽器會自動產生工作階段 ID（<code>X-Session-Id</code>），用於儲存曲目與推薦互動。</p>
+  <p class="session">工作階段：<span id="sid"></span></p>
+
+  <section>
+    <h2 style="margin-top:0;font-size:1.05rem;">1. 解析 YouTube</h2>
+    <label for="url">YouTube 網址</label>
+    <input id="url" type="url" placeholder="https://www.youtube.com/watch?v=..." />
+    <div>
+      <button type="button" id="btnParse">解析</button>
+    </div>
+    <p class="muted">解析結果（JSON）</p>
+    <pre id="parseOut">{}</pre>
+  </section>
+
+  <section>
+    <h2 style="margin-top:0;font-size:1.05rem;">2. 儲存至曲庫（供推薦池）</h2>
+    <button type="button" id="btnSave" disabled>儲存上一筆解析結果</button>
+    <p class="muted">需先成功解析；清單管理（F3）暫緩，此處僅寫入資料以利推薦抽樣。</p>
+  </section>
+
+  <section>
+    <h2 style="margin-top:0;font-size:1.05rem;">3. 推薦卡片</h2>
+    <button type="button" id="btnCards">取得推薦</button>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <script>
+    const SESSION_KEY = "music_memory_session_id";
+
+    function getOrCreateSessionId() {
+      let id = localStorage.getItem(SESSION_KEY);
+      if (!id) {
+        id = crypto.randomUUID();
+        localStorage.setItem(SESSION_KEY, id);
+      }
+      return id;
+    }
+
+    const sessionId = getOrCreateSessionId();
+    document.getElementById("sid").textContent = sessionId;
+
+    const api = (path, opts = {}) => {
+      const headers = Object.assign({}, opts.headers || {});
+      if (opts.useSession !== false) {
+        headers["X-Session-Id"] = sessionId;
+      }
+      if (opts.body && typeof opts.body === "object" && !(opts.body instanceof FormData)) {
+        headers["Content-Type"] = "application/json";
+        opts.body = JSON.stringify(opts.body);
+      }
+      return fetch(path, Object.assign({}, opts, { headers }));
+    };
+
+    let lastParse = null;
+
+    document.getElementById("btnParse").onclick = async () => {
+      const url = document.getElementById("url").value.trim();
+      const res = await api("/api/v1/music/parse", {
+        method: "POST",
+        useSession: false,
+        body: { url },
+      });
+      const json = await res.json();
+      document.getElementById("parseOut").textContent = JSON.stringify(json, null, 2);
+      if (json.code === 200 && json.data) {
+        lastParse = json.data;
+        document.getElementById("btnSave").disabled = false;
+      }
+    };
+
+    document.getElementById("btnSave").onclick = async () => {
+      if (!lastParse) return;
+      const body = {
+        title: lastParse.title,
+        artist: lastParse.artist,
+        thumbnailUrl: lastParse.thumbnail,
+        duration: lastParse.duration,
+        youtubeUrl: lastParse.originalUrl,
+        channelName: lastParse.channelName,
+        publishedAt: lastParse.publishedAt,
+        isCover: !!lastParse.isCover,
+      };
+      const res = await api("/api/v1/music/save", { method: "POST", body });
+      const json = await res.json();
+      alert(json.code === 200 ? "已儲存" : (json.message || "儲存失敗"));
+    };
+
+    function renderCards(list) {
+      const el = document.getElementById("cards");
+      el.innerHTML = "";
+      (list || []).forEach((c) => {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <img src="${c.thumbnailUrl || ""}" alt="" />
+          <div>
+            <div><strong>${escapeHtml(c.title || "")}</strong></div>
+            <div class="muted">${escapeHtml(c.artist || "")}</div>
+            <div class="muted">musicId: ${c.musicId}</div>
+            <button type="button" data-mid="${c.musicId}" data-a="dislike">略過</button>
+            <button type="button" class="secondary" data-mid="${c.musicId}" data-a="love">愛心</button>
+          </div>
+        `;
+        el.appendChild(div);
+      });
+      el.querySelectorAll("button[data-mid]").forEach((b) => {
+        b.onclick = () => swipe(b.dataset.mid, b.dataset.a);
+      });
+    }
+
+    function escapeHtml(s) {
+      return String(s)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function swipe(musicId, action) {
+      const res = await api("/api/v1/recommend/swipe", {
+        method: "POST",
+        body: { musicId: Number(musicId), action },
+      });
+      const json = await res.json();
+      if (json.code !== 200) alert(json.message || "swipe 失敗");
+    }
+
+    document.getElementById("btnCards").onclick = async () => {
+      const res = await api("/api/v1/recommend/cards");
+      const json = await res.json();
+      if (json.code === 200) renderCards(json.data);
+      else alert(json.message || "取得推薦失敗");
+    };
+  </script>
+</body>
+</html>

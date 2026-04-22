@@ -30,6 +30,7 @@ public class UserController {
      */
     @GetMapping("/profile")
     public Result<UserProfileVO> getProfile() {
+        SecurityUtils.requireFirebaseUser();
         return Result.success(userService.getProfile(SecurityUtils.getCurrentUid()));
     }
 
@@ -38,6 +39,7 @@ public class UserController {
      */
     @PutMapping("/profile")
     public Result<UserProfileVO> updateProfile(@RequestBody UserProfileDTO dto) {
+        SecurityUtils.requireFirebaseUser();
         return Result.success(userService.updateProfile(SecurityUtils.getCurrentUid(), dto));
     }
 
@@ -46,6 +48,7 @@ public class UserController {
      */
     @GetMapping("/linked-accounts")
     public Result<List<LinkedAccountVO>> linkedAccounts() {
+        SecurityUtils.requireFirebaseUser();
         return Result.success(userService.getLinkedAccounts(SecurityUtils.getCurrentUid()));
     }
 }

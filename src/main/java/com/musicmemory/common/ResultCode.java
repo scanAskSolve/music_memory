@@ -21,7 +21,10 @@ public enum ResultCode {
     ACCOUNT_DISABLED(1004, "帳號已被停用"),
 
     DOWNLOAD_FAILED(2001, "下載任務失敗"),
-    LYRIC_NOT_FOUND(2002, "歌詞未找到");
+    LYRIC_NOT_FOUND(2002, "歌詞未找到"),
+
+    /** F3 等暫緩功能 */
+    NOT_IMPLEMENTED(501, "此功能暫緩開放");
 
     private final int code;
     private final String message;
