@@ -1,5 +1,6 @@
 package com.musicmemory.model.vo;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -17,8 +18,10 @@ public class MusicVO {
 
     private String artist;
 
+    @JsonProperty("coverUrl")
     private String thumbnailUrl;
 
+    @JsonProperty("durationSeconds")
     private Integer duration;
 
     private String youtubeUrl;

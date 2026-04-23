@@ -14,15 +14,18 @@ public class MusicParseVO {
 
     private String artist;
 
-    private String thumbnail;
+    /** 縮圖 URL（對應前端 coverUrl） */
+    private String coverUrl;
 
-    private Integer duration;
+    /** 時長（秒），對應前端 durationSeconds */
+    private Integer durationSeconds;
 
     private LocalDate publishedAt;
 
     private String channelName;
 
-    private String originalUrl;
+    /** 原始 YouTube 網址（對應前端 youtubeUrl） */
+    private String youtubeUrl;
 
     private Boolean isCover;
 }

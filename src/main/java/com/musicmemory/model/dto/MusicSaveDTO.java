@@ -1,5 +1,6 @@
 package com.musicmemory.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
@@ -16,8 +17,10 @@ public class MusicSaveDTO {
 
     private String artist;
 
+    @JsonProperty("coverUrl")
     private String thumbnailUrl;
 
+    @JsonProperty("durationSeconds")
     private Integer duration;
 
     @NotBlank(message = "YouTube 網址不可為空")

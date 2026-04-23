@@ -1,5 +1,6 @@
 package com.musicmemory.model.dto;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Data;
 
 /**
@@ -12,6 +13,7 @@ public class MusicUpdateDTO {
 
     private String artist;
 
+    @JsonProperty("coverUrl")
     private String thumbnailUrl;
 
     private String channelName;

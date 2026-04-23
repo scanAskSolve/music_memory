@@ -54,8 +54,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/v1/play-history/record").permitAll()
                         .requestMatchers(HttpMethod.GET,  "/api/v1/play-history/stats").permitAll()
 
-                        // 其餘（F0 /auth、/user，F3 進階寫入、/lyric、/download 等）需認證
-                        .anyRequest().authenticated()
+                        // 其餘（F0 /auth、/user，F3 進階寫入、/lyric、/download 等）需認證 (目前先全開，會員交由 AOP 處理)
+                        .anyRequest().permitAll()
                 )
                 .addFilterBefore(firebaseTokenFilter, UsernamePasswordAuthenticationFilter.class)
                 .addFilterAfter(deviceIdFilter, FirebaseTokenFilter.class);

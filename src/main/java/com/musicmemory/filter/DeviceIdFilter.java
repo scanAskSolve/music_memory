@@ -46,6 +46,10 @@ public class DeviceIdFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request,
                                     HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        if (log.isDebugEnabled()) {
+            log.debug("收到請求: {} {}", request.getMethod(), request.getRequestURI());
+        }
+
         if (SecurityContextHolder.getContext().getAuthentication() == null) {
             String uid = resolveAnonymousUid(request);
             UsernamePasswordAuthenticationToken authentication =

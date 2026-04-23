@@ -57,50 +57,57 @@ public class MusicController {
     }
 
     /**
-     * 取得用戶音樂清單（分頁、排序、篩選）— F3 暫緩
+     * 取得用戶音樂清單（分頁、排序、篩選）
      */
     @GetMapping("/list")
     public Result<IPage<MusicVO>> list(@Valid MusicQueryDTO query) {
-        throw new BizException(ResultCode.NOT_IMPLEMENTED);
+        String uid = SecurityUtils.getCurrentUid();
+        IPage<MusicVO> musicVOIPage = musicService.listByUser(uid, query);
+        log.info("取得用戶音樂清單 : 總共 {} 筆, 目前第 {} 頁, 資料={}", 
+                 musicVOIPage.getTotal(), musicVOIPage.getCurrent(), musicVOIPage.getRecords());
+        return Result.success(musicVOIPage);
     }
 
     /**
-     * 取得單曲詳情 — F3 暫緩
+     * 取得單曲詳情
      */
     @GetMapping("/{id}")
     public Result<MusicVO> getById(@PathVariable Long id) {
-        throw new BizException(ResultCode.NOT_IMPLEMENTED);
+        return Result.success(musicService.getById(SecurityUtils.getCurrentUid(), id));
     }
 
     /**
-     * 更新音樂資訊 — F3 暫緩
+     * 更新音樂資訊
      */
     @PutMapping("/{id}")
     public Result<MusicVO> update(@PathVariable Long id, @RequestBody MusicUpdateDTO dto) {
-        throw new BizException(ResultCode.NOT_IMPLEMENTED);
+        return Result.success(musicService.update(SecurityUtils.getCurrentUid(), id, dto));
     }
 
     /**
-     * 刪除音樂 — F3 暫緩
+     * 刪除音樂
      */
     @DeleteMapping("/{id}")
     public Result<Void> delete(@PathVariable Long id) {
-        throw new BizException(ResultCode.NOT_IMPLEMENTED);
+        musicService.delete(SecurityUtils.getCurrentUid(), id);
+        return Result.success(null);
     }
 
     /**
-     * 標記/取消 Cover 曲 — F3 暫緩
+     * 標記/取消 Cover 曲
      */
     @PutMapping("/{id}/cover")
     public Result<Void> updateCover(@PathVariable Long id, @RequestBody CoverDTO dto) {
-        throw new BizException(ResultCode.NOT_IMPLEMENTED);
+        musicService.updateCover(SecurityUtils.getCurrentUid(), id, dto);
+        return Result.success(null);
     }
 
     /**
-     * 開關 Cover 曲原曲同步 — F3 暫緩
+     * 開關 Cover 曲原曲同步
      */
     @PutMapping("/{id}/cover/sync")
     public Result<Void> updateCoverSync(@PathVariable Long id, @RequestBody CoverSyncDTO dto) {
-        throw new BizException(ResultCode.NOT_IMPLEMENTED);
+        musicService.updateCoverSync(SecurityUtils.getCurrentUid(), id, dto);
+        return Result.success(null);
     }
 }

@@ -3,6 +3,7 @@ package com.musicmemory.model.entity;
 import com.baomidou.mybatisplus.annotation.TableName;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
+import lombok.ToString;
 
 import java.time.LocalDate;
 
@@ -12,6 +13,7 @@ import java.time.LocalDate;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("t_music")
+@ToString
 public class Music extends BaseEntity {
 
     private Long userId;
